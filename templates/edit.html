@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Edit task</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/styles.css')  }}">
+</head>
+<body>
+  <div class="container">
+    <h1>Edit task</h1>
+
+    <div class="card">
+      <form method="post" class="add-form">
+        {{ form.hidden_tag() }}
+        {{ form.name(maxlength=200, autofocus=true) }}
+        <button type="submit" class="btn-add">Save</button>
+      </form>
+      {% for error in form.name.errors %}
+        <p class="error">{{ error }}</p>
+      {% endfor %}
+
+      <p class="back"><a href="{{ url_for('home') }}">Cancel</a></p>
+    </div>
+  </div>
+</body>
+</html>

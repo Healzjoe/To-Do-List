@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>My To-Do List</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/styles.css') }}">
+  <script src="{{ url_for('static', filename='js/app.js') }}"></script>
+</head>
+<body>
+  <div class="container">
+
+    <div class="topbar">
+      <h1>My To-Do List</h1>
+      <button type="button" id="theme-toggle" class="theme-btn" aria-label="Toggle dark mode">🌙</button>
+    </div>
+
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% for category, message in messages %}
+        <p class="flash {{ category }}">{{ message }}</p>
+      {% endfor %}
+    {% endwith %}
+
+    <div class="stats">
+      <div class="stat blue"><span>Total Tasks</span><strong>{{ total }}</strong></div>
+      <div class="stat orange"><span>Pending</span><strong>{{ pending }}</strong></div>
+      <div class="stat green"><span>Completed</span><strong>{{ completed }}</strong></div>
+    </div>
+
+    <div class="card">
+      <form method="post" class="add-form">
+        {{ form.hidden_tag() }}
+        {{ form.name(placeholder="Add a new task...", maxlength=200) }}
+        <button type="submit" class="btn-add">Add Task</button>
+      </form>
+      {% for error in form.name.errors %}
+        <p class="error">{{ error }}</p>
+      {% endfor %}
+
+      <div class="toolbar">
+        <div class="tabs">
+        <a class="tab {{ 'active' if current_filter == 'all' }}" href="{{ url_for('home', filter='all') }}">All</a>
+        <a class="tab {{ 'active' if current_filter == 'pending' }}" href="{{ url_for('home', filter='pending') }}">Pending</a>
+        <a class="tab {{ 'active' if current_filter == 'completed' }}" href="{{ url_for('home', filter='completed') }}">Completed</a>
+        </div>
+
+        <form method="get" class="search-form">
+          <input type="hidden" name="filter" value="{{ current_filter }}">
+          <input type="search" name="q" value="{{ q }}" placeholder="Search tasks...">
+        </form>
+      </div>
+
+      <ul>
+        {% for task in tasks %}
+         <li>
+          <div class="task-left">
+            <form method="post" action="{{ url_for('toggle_task', task_id=task.id) }}">
+              <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+              <input type="hidden" name="filter" value="{{ current_filter }}">
+              <input type="hidden" name="q" value="{{ q }}">
+              <input type="checkbox" {{ "checked" if task.done }} onchange="this.form.submit()" aria-label="Mark done">
+            </form>
+            <span class="task-name {{ 'done' if task.done }}">{{ task.name }}</span>
+          </div>
+
+            <div class="actions">
+              <a class="btn-edit" href="{{ url_for('edit_task', task_id=task.id) }}">Edit</a>
+              <form method="post" action="{{ url_for('delete_task', task_id=task.id) }}" onsubmit="return confirm('Delete this task?')">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <button type="submit" class="btn-delete">Delete</button>
+              </form>
+            </div>
+          </li>
+        {% else %}
+          <li class="empty">No tasks found.</li>
+        {% endfor %}
+      </ul>
+    </div>
+
+    <p class="note">Your tasks are stored in this browser. Clearing cookies or switching browsers starts a new list.</p>
+  </div>
+</body>
+</html>
