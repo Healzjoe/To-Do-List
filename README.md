@@ -2,6 +2,7 @@
 
 A simple to-do app built with Flask. No sign-up needed: each browser gets its own private task list, stored by a signed cookie.
 
+<img width="811" height="669" alt="image" src="https://github.com/user-attachments/assets/2ede1421-d54b-42c0-9425-7c770c47db13" />
 
 
 ## Features
